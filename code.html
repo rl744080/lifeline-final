@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>दैनिक समाचार - ताज़ा खबरें</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f3f4f6; color: #111827; min-height: 100vh; overflow-x: hidden; }
+
+    /* NEWS HEADER */
+    .news-header { background: #c8102e; color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .news-header-top { display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 22px; font-weight: 800; letter-spacing: 0.3px; }
+    .live-badge { background: #fff; color: #c8102e; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .news-tabs { display: flex; gap: 14px; margin-top: 10px; font-size: 13px; overflow-x: auto; white-space: nowrap; opacity: 0.95; }
+
+    /* NEWS FEED */
+    .news-container { max-width: 600px; margin: 0 auto; padding: 12px; }
+    .breaking-bar { background: #fff3cd; border-left: 4px solid #c8102e; padding: 8px 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; border-radius: 6px; color: #7f1d1d; }
+    .news-card { background: #fff; border-radius: 12px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .news-card img { width: 100%; height: 180px; object-fit: cover; display: block; }
+    .news-card-body { padding: 12px; }
+    .news-tag { color: #c8102e; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
+    .news-title { font-size: 17px; font-weight: 700; line-height: 1.35; margin-bottom: 6px; }
+    .news-desc { font-size: 13px; color: #4b5563; line-height: 1.45; }
+    .news-meta { font-size: 11px; color: #9ca3af; margin-top: 8px; }
+
+    /* APP GRID */
+    .apps-section { background: #0f172a; color: #fff; border-radius: 20px 20px 0 0; padding: 20px 16px 36px; margin-top: 16px; }
+    .apps-title { font-size: 14px; color: #94a3b8; margin-bottom: 16px; text-align: center; font-weight: 600; }
+    .apps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 420px; margin: 0 auto; }
+    .app-item { display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: #f8fafc; cursor: pointer; background: none; border: none; font-size: 13px; }
+    .app-icon { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .ic-calc { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .ic-insta { background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+    .ic-yt { background: #ff0000; }
+    .ic-wa { background: #25d366; }
+    .ic-gal { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+    .ic-goo { background: #fff; color: #4285f4; font-weight: 800; }
+
+    /* OVERLAYS */
+    .overlay { display: none; position: fixed; inset: 0; z-index: 100; background: #0f172a; flex-direction: column; }
+    .overlay.active { display: flex; }
+
+    /* CALCULATOR */
+    .calc-screen { background: #000; color: #fff; padding: 24px 20px; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; max-width: 480px; width: 100%; margin: 0 auto; }
+    .calc-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: auto; padding-top: 8px; }
+    .calc-display { font-size: 48px; text-align: right; word-break: break-all; margin-bottom: 18px; min-height: 60px; font-weight: 300; }
+    .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .calc-btn { height: 64px; border-radius: 999px; border: none; font-size: 22px; font-weight: 600; cursor: pointer; background: #1f2937; color: #fff; }
+    .calc-btn.fn { background: #9ca3af; color: #111; }
+    .calc-btn.op { background: #f59e0b; color: #fff; }
+    .calc-btn.zero { grid-column: span 2; text-align: left; padding-left: 26px; }
+
+    /* SECRET CHAT VAULT */
+    .vault { background: #0b141a; color: #e9edef; }
+    .vault-header { background: #1f2c34; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2a3942; }
+    .vault-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .vault-avatar { width: 38px; height: 38px; border-radius: 50%; background: #00a884; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .vault-name { font-size: 15px; font-weight: 700; }
+    .vault-sub { font-size: 11px; color: #00a884; }
+    .seen-toggle-btn { background: #2a3942; color: #fff; border: none; padding: 6px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+
+    /* SINGLE-LINE TOP ACTION BAR */
+    .top-actions { background: #111b21; padding: 8px; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid #222e35; align-items: center; }
+    .act-btn { border: none; border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 600; color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .btn-voice { background: #064e3b; border: 1px solid #10b981; }
+    .btn-video { background: #0c4a6e; border: 1px solid #0ea5e9; }
+    .btn-admin { background: #1e293b; border: 1px solid #475569; }
+    .btn-del { background: #334155; border: 1px solid #64748b; }
+    .btn-exit { background: #dc2626; }
+
+    .chat-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #0b141a; }
+    .msg { max-width: 78%; padding: 8px 10px; border-radius: 10px; font-size: 14px; line-height: 1.4; position: relative; }
+    .msg.me { align-self: flex-end; background: #005c4b; color: #e9edef; border-top-right-radius: 2px; }
+    .msg.other { align-self: flex-start; background: #202c33; color: #e9edef; border-top-left-radius: 2px; }
+    .msg-sender { font-size: 11px; font-weight: 700; color: #53bdeb; margin-bottom: 2px; }
+    .msg-meta { font-size: 10px; color: #9ca3af; margin-top: 4px; display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-red { background: #ef4444; }
+    .dot-green { background: #22c55e; }
+
+    .chat-input-bar { background: #1f2c34; padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
+    .chat-input { flex: 1; background: #2a3942; border: none; color: #fff; padding: 10px 14px; border-radius: 999px; font-size: 14px; outline: none; }
+    .send-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: #00a884; color: #fff; font-size: 18px; cursor: pointer; }
+
+    /* CALL OVERLAY */
+    .call-screen { background: linear-gradient(180deg, #0f172a, #1e293b); color: #fff; justify-content: space-between; align-items: center; padding: 50px 20px; text-align: center; }
+    .call-avatar { width: 100px; height: 100px; border-radius: 50%; background: #00a884; display: flex; align-items: center; justify-content: center; font-size: 42px; margin: 0 auto 16px; }
+    .call-controls { display: flex; gap: 18px; }
+    .call-ctrl { width: 56px; height: 56px; border-radius: 50%; border: none; font-size: 22px; background: #334155; color: #fff; cursor: pointer; }
+    .call-ctrl.end { background: #dc2626; }
+
+    /* GALLERY */
+    .gal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px; overflow-y: auto; }
+    .gal-grid img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 12px; display: none; z-index: 300; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- FRONT PAGE: NEWS -->
+  <div id="homePage">
+    <header class="news-header">
+      <div class="news-header-top">
+        <div class="brand">दैनिक समाचार</div>
+        <div class="live-badge">● LIVE</div>
+      </div>
+      <div class="news-tabs">
+        <span>ताज़ा</span><span>देश</span><span>दुनिया</span><span>उत्तर प्रदेश</span><span>खेल</span><span>मनोरंजन</span><span>बिज़नेस</span>
+      </div>
+    </header>
+
+    <main class="news-container">
+      <div class="breaking-bar">ब्रेकिंग: देशभर में डिजिटल पेमेंट और हाई-स्पीड इंटरनेट का नया रिकॉर्ड</div>
+
+      <article class="news-card">
+        <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=80" alt="News" />
+        <div class="news-card-body">
+          <div class="news-tag">प्रमुख खबर</div>
+          <h2 class="news-title">भारत में स्मार्टफोन और डिजिटल सेवाओं के उपयोग में बड़ा उछाल</h2>
+          <p class="news-desc">नए सर्वे के अनुसार छोटे शहरों और ग्रामीण इलाकों में भी अब ऑनलाइन सेवाएं और डिजिटल न्यूज़ तेजी से लोकप्रिय हो रही हैं।</p>
+          <div class="news-meta">10 मिनट पहले • नई दिल्ली</div>
+        </div>
+      </article>
+
+      <article class="news-card">
+        <img src="https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?w=800&q=80" alt="Tech" />
+        <div class="news-card-body">
+          <div class="news-tag">टेक्नोलॉजी</div>
+          <h2 class="news-title">नए मोबाइल अपडेट्स के साथ बढ़ी प्राइवेसी और बैटरी लाइफ</h2>
+          <p class="news-desc">यूज़र्स के डेटा को सुरक्षित रखने के लिए कंपनियां अब बेहतर एन्क्रिप्शन और ऑफ़लाइन सिंक फीचर्स दे रही हैं।</p>
+          <div class="news-meta">35 मिनट पहले • टेक डेस्क</div>
+        </div>
+      </article>
+
+      <article class="news-card">
+        <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800&q=80" alt="Sports" />
+        <div class="news-card-body">
+          <div class="news-tag">खेल जगत</div>
+          <h2 class="news-title">आगामी सीरीज़ के लिए टीम इंडिया का कड़ा अभ्यास सत्र शुरू</h2>
+          <p class="news-desc">खिलाड़ियों ने फिटनेस और नई रणनीति पर फोकस करते हुए नेट्स में लंबा समय बिताया।</p>
+          <div class="news-meta">1 घंटा पहले • स्पोर्ट्स डेस्क</div>
+        </div>
+      </article>
+    </main>
+
+    <!-- APPS GRID -->
+    <section class="apps-section">
+      <div class="apps-title">त्वरित ऐप्स (Quick Apps)</div>
+      <div class="apps-grid">
+        <button class="app-item" onclick="openCalc()">
+          <div class="app-icon ic-calc">🧮</div>
+          <span>Calculator</span>
+        </button>
+        <a class="app-item" href="https://www.instagram.com" target="_blank">
+          <div class="app-icon ic-insta">📷</div>
+          <span>Instagram</span>
+        </a>
+        <a class="app-item" href="https://www.youtube.com" target="_blank">
+          <div class="app-icon ic-yt">▶️</div>
+          <span>YouTube</span>
+        </a>
+        <a class="app-item" href="https://web.whatsapp.com" target="_blank">
+          <div class="app-icon ic-wa">💬</div>
+          <span>WhatsApp</span>
+        </a>
+        <button class="app-item" onclick="openGallery()">
+          <div class="app-icon ic-gal">🖼️</div>
+          <span>Gallery</span>
+        </button>
+        <a class="app-item" href="https://www.google.com" target="_blank">
+          <div class="app-icon ic-goo">G</div>
+          <span>Google</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- CALCULATOR OVERLAY -->
+  <div id="calcOverlay" class="overlay">
+    <div class="calc-screen">
+      <div class="calc-topbar">
+        <button onclick="closeAll()" style="background:#1f2937;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;">← Home</button>
+        <span style="color:#6b7280;font-size:13px;">Calculator</span>
+      </div>
+      <div id="calcDisplay" class="calc-display">0</div>
+      <div class="calc-keys">
+        <button class="calc-btn fn" onclick="calcClear()">AC</button>
+        <button class="calc-btn fn" onclick="calcBack()">⌫</button>
+        <button class="calc-btn fn" onclick="calcInput('%')">%</button>
+        <button class="calc-btn op" onclick="calcInput('/')">÷</button>
+        <button class="calc-btn" onclick="calcInput('7')">7</button>
+        <button class="calc-btn" onclick="calcInput('8')">8</button>
+        <button class="calc-btn" onclick="calcInput('9')">9</button>
+        <button class="calc-btn op" onclick="calcInput('*')">×</button>
+        <button class="calc-btn" onclick="calcInput('4')">4</button>
+        <button class="calc-btn" onclick="calcInput('5')">5</button>
+        <button class="calc-btn" onclick="calcInput('6')">6</button>
+        <button class="calc-btn op" onclick="calcInput('-')">−</button>
+        <button class="calc-btn" onclick="calcInput('1')">1</button>
+        <button class="calc-btn" onclick="calcInput('2')">2</button>
+        <button class="calc-btn" onclick="calcInput('3')">3</button>
+        <button class="calc-btn op" onclick="calcInput('+')">+</button>
+        <button class="calc-btn zero" onclick="calcInput('0')">0</button>
+        <button class="calc-btn" onclick="calcInput('.')">.</button>
+        <button class="calc-btn op" onclick="calcEquals()">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GALLERY OVERLAY -->
+  <div id="galleryOverlay" class="overlay">
+    <div class="vault-header">
+      <div class="vault-name">Gallery</div>
+      <button class="act-btn btn-exit" onclick="closeAll()">← Home</button>
+    </div>
+    <div class="gal-grid">
+      <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=500&q=80" alt="Photo 1" />
+      <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=500&q=80" alt="Photo 2" />
+      <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=500&q=80" alt="Photo 3" />
+      <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=500&q=80" alt="Photo 4" />
+    </div>
+  </div>
+
+  <!-- SECRET CHAT VAULT -->
+  <div id="vaultOverlay" class="overlay vault">
+    <div class="vault-header">
+      <div class="vault-title-wrap">
+        <div class="vault-avatar">🔒</div>
+        <div>
+          <div class="vault-name">Private Group Chat</div>
+          <div id="vaultSub" class="vault-sub">Private Chat • Admin View</div>
+        </div>
+      </div>
+      <button class="seen-toggle-btn" onclick="markAllSeen()" title="Mark messages seen">
+        <span class="dot dot-red"></span> → <span class="dot dot-green"></span>
+      </button>
+    </div>
+
+    <!-- SINGLE LINE TOP BUTTON BAR -->
+    <div id="topActions" class="top-actions"></div>
+
+    <div id="chatBody" class="chat-body"></div>
+
+    <div class="chat-input-bar">
+      <input id="msgInput" class="chat-input" type="text" placeholder="Message likhein..." onkeypress="if(event.key==='Enter') sendMessage()" />
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <!-- CALL OVERLAY -->
+  <div id="callOverlay" class="overlay call-screen">
+    <div>
+      <div id="callTypeLabel" style="color:#94a3b8;font-size:14px;margin-bottom:8px;">Voice Call</div>
+      <div class="call-avatar">🔒</div>
+      <h2 style="font-size:22px;">Private Group Chat</h2>
+      <div id="callTimer" style="color:#22c55e;margin-top:8px;font-size:15px;">Connecting...</div>
+    </div>
+    <div class="call-controls">
+      <button class="call-ctrl" onclick="showToast('Mute toggled')">🔇</button>
+      <button class="call-ctrl" onclick="showToast('Speaker toggled')">🔊</button>
+      <button class="call-ctrl end" onclick="endCall()">📞</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- FIREBASE REAL-TIME + OFFLINE SYNC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, enableIndexedDbPersistence,
+      collection, addDoc, onSnapshot, query, orderBy,
+      getDocs, deleteDoc, doc, updateDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_0H9YIu8QOD8b0esC0NahuXbZvd_78Eg",
+      authDomain: "lifeline-final.firebaseapp.com",
+      projectId: "lifeline-final",
+      storageBucket: "lifeline-final.firebasestorage.app",
+      messagingSenderId: "377619313031",
+      appId: "1:377619313031:web:0995a7ca99f836aa116322",
+      measurementId: "G-L2CFC6C8PG"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    enableIndexedDbPersistence(db).catch(() => {});
+
+    const params = new URLSearchParams(window.location.search);
+    const isMember = params.get('role') === 'member';
+    const currentRole = isMember ? 'member' : 'admin';
+    const currentName = isMember ? (localStorage.getItem('memberName') || 'Member') : 'Admin';
+    let clearedAt = Number(localStorage.getItem('clearedAt_' + currentRole) || 0);
+    let calcExpr = '';
+    let callInterval = null;
+    let allMessages = [];
+
+    window.showToast = function(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    };
+
+    window.closeAll = function() {
+      document.querySelectorAll('.overlay').forEach(el => el.classList.remove('active'));
+      if (callInterval) clearInterval(callInterval);
+    };
+
+    window.openCalc = function() {
+      closeAll();
+      calcExpr = '';
+      document.getElementById('calcDisplay').textContent = '0';
+      document.getElementById('calcOverlay').classList.add('active');
+    };
+
+    window.openGallery = function() {
+      closeAll();
+      document.getElementById('galleryOverlay').classList.add('active');
+    };
+
+    window.calcInput = function(val) {
+      calcExpr += val;
+      document.getElementById('calcDisplay').textContent = calcExpr;
+      if (calcExpr === '274201') {
+        calcExpr = '';
+        openVault();
+      }
+    };
+
+    window.calcClear = function() {
+      calcExpr = '';
+      document.getElementById('calcDisplay').textContent = '0';
+    };
+
+    window.calcBack = function() {
+      calcExpr = calcExpr.slice(0, -1);
+      document.getElementById('calcDisplay').textContent = calcExpr || '0';
+    };
+
+    window.calcEquals = function() {
+      if (calcExpr === '274201') {
+        calcExpr = '';
+        openVault();
+        return;
+      }
+      try {
+        calcExpr = String(Function('"use strict";return (' + calcExpr + ')')());
+        document.getElementById('calcDisplay').textContent = calcExpr;
+      } catch {
+        document.getElementById('calcDisplay').textContent = 'Error';
+        calcExpr = '';
+      }
+    };
+
+    function renderTopActions() {
+      const bar = document.getElementById('topActions');
+      const sub = document.getElementById('vaultSub');
+      if (isMember) {
+        sub.textContent = 'Private Chat • Member View';
+        bar.innerHTML = `
+          <button class="act-btn btn-voice" onclick="startCall('Voice Call')">📞 Voice Call</button>
+          <button class="act-btn btn-video" onclick="startCall('Video Call')">🎥 Video Call</button>
+          <button class="act-btn btn-del" onclick="clearMyChat()">🗑️ Del Chat</button>
+          <button class="act-btn btn-exit" onclick="closeAll()">🚪 Exit</button>
+        `;
+      } else {
+        sub.textContent = 'Private Chat • Admin View';
+        bar.innerHTML = `
+          <button class="act-btn btn-voice" onclick="startCall('Voice Call')">📞 Voice Call</button>
+          <button class="act-btn btn-video" onclick="startCall('Video Call')">🎥 Video Call</button>
+          <button class="act-btn btn-admin" onclick="addMember()">➕ Add</button>
+          <button class="act-btn btn-admin" onclick="delMember()">➖ Del Mem</button>
+          <button class="act-btn btn-admin" onclick="copyInvite()">🔗 Invite</button>
+          <button class="act-btn btn-del" onclick="deleteForEveryone()">🗑️ Del All</button>
+          <button class="act-btn btn-exit" onclick="closeAll()">🚪 Exit</button>
+        `;
+      }
+    }
+
+    window.openVault = function() {
+      closeAll();
+      renderTopActions();
+      document.getElementById('vaultOverlay').classList.add('active');
+      markAllSeen();
+    };
+
+    // If opened with ?role=member invite link, allow direct access to vault
+    if (isMember) {
+      window.addEventListener('DOMContentLoaded', () => {
+        if (!localStorage.getItem('memberName')) {
+          const n = prompt('Apna naam likhein (Member):', 'Member');
+          if (n) localStorage.setItem('memberName', n.trim());
+        }
+        openVault();
+      });
+    }
+
+    function renderMessages() {
+      const box = document.getElementById('chatBody');
+      box.innerHTML = '';
+      allMessages.filter(m => (m.createdAt || 0) > clearedAt).forEach(m => {
+        const mine = m.role === currentRole;
+        const div = document.createElement('div');
+        div.className = 'msg ' + (mine ? 'me' : 'other');
+        const dotClass = m.seen ? 'dot-green' : 'dot-red';
+        const timeStr = m.time || '';
+        div.innerHTML = `
+          ${!mine ? `<div class="msg-sender">${m.sender || 'User'}</div>` : ''}
+          <div>${m.text}</div>
+          <div class="msg-meta">
+            <span>${timeStr}</span>
+            ${mine ? `<span class="dot ${dotClass}" title="${m.seen ? 'Seen' : 'Unseen'}"></span>` : ''}
+          </div>
+        `;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    const q = query(collection(db, 'lifeline_messages'), orderBy('createdAt', 'asc'));
+    onSnapshot(q, (snap) => {
+      allMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderMessages();
+    });
+
+    window.sendMessage = async function() {
+      const inp = document.getElementById('msgInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      const now = new Date();
+      await addDoc(collection(db, 'lifeline_messages'), {
+        text,
+        sender: currentName,
+        role: currentRole,
+        seen: false,
+        createdAt: Date.now(),
+        time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+    };
+
+    window.markAllSeen = async function() {
+      for (const m of allMessages) {
+        if (!m.seen && m.role !== currentRole) {
+          try { await updateDoc(doc(db, 'lifeline_messages', m.id), { seen: true }); } catch {}
+        }
+      }
+      showToast('Seen status updated (Green)');
+    };
+
+    window.clearMyChat = function() {
+      clearedAt = Date.now();
+      localStorage.setItem('clearedAt_' + currentRole, String(clearedAt));
+      renderMessages();
+      showToast('Aapki screen se chat delete ho gayi');
+    };
+
+    window.deleteForEveryone = async function() {
+      if (!confirm('Dono side se saari chats delete karni hain?')) return;
+      const snap = await getDocs(collection(db, 'lifeline_messages'));
+      for (const d of snap.docs) {
+        await deleteDoc(doc(db, 'lifeline_messages', d.id));
+      }
+      showToast('Dono side se chat delete ho gayi');
+    };
+
+    window.addMember = async function() {
+      const name = prompt('Naye member ka naam:');
+      if (!name) return;
+      await addDoc(collection(db, 'lifeline_members'), { name: name.trim(), addedAt: Date.now() });
+      showToast(name + ' add ho gaya');
+    };
+
+    window.delMember = async function() {
+      const snap = await getDocs(collection(db, 'lifeline_members'));
+      if (snap.empty) return showToast('Koi member list mein nahi hai');
+      const list = snap.docs.map((d, i) => `${i + 1}. ${d.data().name}`).join('\n');
+      const idx = Number(prompt('Kis member ko delete karna hai (number):\n' + list)) - 1;
+      if (idx >= 0 && snap.docs[idx]) {
+        await deleteDoc(doc(db, 'lifeline_members', snap.docs[idx].id));
+        showToast('Member remove ho gaya');
+      }
+    };
+
+    window.copyInvite = function() {
+      const base = window.location.origin + window.location.pathname;
+      const link = `${base}?role=member`;
+      navigator.clipboard?.writeText(link);
+      prompt('Ye Invite Link copy karke member ko bhejein:', link);
+    };
+
+    window.startCall = function(type) {
+      document.getElementById('callTypeLabel').textContent = type;
+      document.getElementById('callTimer').textContent = '00:00';
+      document.getElementById('callOverlay').classList.add('active');
+      let sec = 0;
+      if (callInterval) clearInterval(callInterval);
+      callInterval = setInterval(() => {
+        sec++;
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        document.getElementById('callTimer').textContent = `${m}:${s}`;
+      }, 1000);
+    };
+
+    window.endCall = function() {
+      if (callInterval) clearInterval(callInterval);
+      document.getElementById('callOverlay').classList.remove('active');
+    };
+  </script>
+</body>
+</html>
