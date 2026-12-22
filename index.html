@@ -301,6 +301,18 @@
     let calcExpr = '';
     let callInterval = null;
     let allMessages = [];
+    let vaultGuardActive = false;
+
+    function isVaultOpen() {
+      return document.getElementById('vaultOverlay').classList.contains('active')
+        || document.getElementById('callOverlay').classList.contains('active');
+    }
+
+    function returnVaultToHome() {
+      if (!isVaultOpen()) return;
+      vaultGuardActive = false;
+      closeAll();
+    }
 
     window.showToast = function(msg) {
       const t = document.getElementById('toast');
@@ -310,11 +322,13 @@
     };
 
     window.closeAll = function() {
+      vaultGuardActive = false;
       document.querySelectorAll('.overlay').forEach(el => el.classList.remove('active'));
       if (callInterval) clearInterval(callInterval);
     };
 
     window.openCalc = function() {
+      returnVaultToHome();
       closeAll();
       calcExpr = '';
       document.getElementById('calcDisplay').textContent = '0';
@@ -322,6 +336,7 @@
     };
 
     window.openGallery = function() {
+      returnVaultToHome();
       closeAll();
       document.getElementById('galleryOverlay').classList.add('active');
     };
@@ -389,19 +404,42 @@
       closeAll();
       renderTopActions();
       document.getElementById('vaultOverlay').classList.add('active');
+      if (!vaultGuardActive) {
+        history.pushState({ vault: true }, '', window.location.href);
+        vaultGuardActive = true;
+      }
       markAllSeen();
     };
 
-    // If opened with ?role=member invite link, allow direct access to vault
+    // Invite link (?role=member) opens Home Screen first; member name is saved for later PIN unlock
     if (isMember) {
       window.addEventListener('DOMContentLoaded', () => {
         if (!localStorage.getItem('memberName')) {
           const n = prompt('Apna naam likhein (Member):', 'Member');
           if (n) localStorage.setItem('memberName', n.trim());
         }
-        openVault();
       });
     }
+
+    // Back button closes vault/call directly to Home Screen
+    window.addEventListener('popstate', () => {
+      if (isVaultOpen()) {
+        returnVaultToHome();
+      }
+    });
+
+    // Switching apps/tabs/windows returns vault to Home Screen
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && isVaultOpen()) {
+        returnVaultToHome();
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (isVaultOpen()) {
+        returnVaultToHome();
+      }
+    });
 
     function renderMessages() {
       const box = document.getElementById('chatBody');
@@ -437,14 +475,21 @@
       if (!text) return;
       inp.value = '';
       const now = new Date();
-      await addDoc(collection(db, 'lifeline_messages'), {
+      const payload = {
         text,
         sender: currentName,
         role: currentRole,
         seen: false,
         createdAt: Date.now(),
         time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
+      };
+      const writePromise = addDoc(collection(db, 'lifeline_messages'), payload);
+      if (!navigator.onLine) {
+        showToast('Offline queued — net aate hi send hoga');
+        writePromise.catch(() => {});
+        return;
+      }
+      await writePromise;
     };
 
     window.markAllSeen = async function() {
