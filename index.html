@@ -55,35 +55,101 @@
 
     /* SECRET CHAT VAULT */
     .vault { background: #0b141a; color: #e9edef; }
-    .vault-header { background: #1f2c34; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2a3942; }
-    .vault-title-wrap { display: flex; align-items: center; gap: 10px; }
-    .vault-avatar { width: 38px; height: 38px; border-radius: 50%; background: #00a884; display: flex; align-items: center; justify-content: center; font-size: 18px; }
-    .vault-name { font-size: 15px; font-weight: 700; }
-    .vault-sub { font-size: 11px; color: #00a884; }
-    .seen-toggle-btn { background: #2a3942; color: #fff; border: none; padding: 6px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+    .vault-header { background: #1f2c34; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2a3942; position: relative; }
+    .vault-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .vault-avatar { width: 38px; height: 38px; border-radius: 50%; background: #00a884; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; position: relative; }
+    .presence-badge { position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #1f2c34; background: #ef4444; }
+    .presence-badge.online { background: #22c55e; }
+    .vault-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vault-sub { font-size: 11px; color: #9ca3af; display: flex; align-items: center; gap: 5px; }
+
+    .header-controls { display: flex; align-items: center; gap: 4px; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent; color: #e9edef; font-size: 17px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .icon-btn:active, .icon-btn:hover { background: #2a3942; }
+
+    /* DROPDOWN MENU */
+    .header-menu { display: none; position: absolute; right: 10px; top: 54px; background: #233138; border: 1px solid #2a3942; border-radius: 10px; min-width: 185px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 60; overflow: hidden; }
+    .header-menu.show { display: block; }
+    .menu-item { width: 100%; text-align: left; padding: 11px 14px; background: none; border: none; color: #e9edef; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .menu-item:hover { background: #182229; }
+    .menu-item.danger { color: #f87171; }
+
+    /* SEARCH BAR */
+    .search-bar { display: none; background: #111b21; padding: 8px 10px; border-bottom: 1px solid #222e35; gap: 8px; align-items: center; }
+    .search-bar.show { display: flex; }
+    .search-bar input { flex: 1; background: #202c33; border: none; color: #fff; padding: 8px 12px; border-radius: 999px; font-size: 13px; outline: none; }
+
+    /* MULTI-SELECT ACTION BAR */
+    .select-bar { display: none; background: #005c4b; color: #fff; padding: 10px 12px; align-items: center; justify-content: space-between; border-bottom: 1px solid #00a884; }
+    .select-bar.show { display: flex; }
+    .select-actions { display: flex; gap: 6px; }
+    .select-actions button { background: rgba(0,0,0,0.22); border: none; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
 
     /* SINGLE-LINE TOP ACTION BAR */
-    .top-actions { background: #111b21; padding: 8px; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid #222e35; align-items: center; }
-    .act-btn { border: none; border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 600; color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .top-actions { background: #111b21; padding: 7px 8px; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid #222e35; align-items: center; }
+    .act-btn { border: none; border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 600; color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .btn-voice { background: #064e3b; border: 1px solid #10b981; }
     .btn-video { background: #0c4a6e; border: 1px solid #0ea5e9; }
     .btn-admin { background: #1e293b; border: 1px solid #475569; }
     .btn-del { background: #334155; border: 1px solid #64748b; }
     .btn-exit { background: #dc2626; }
 
-    .chat-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #0b141a; }
-    .msg { max-width: 78%; padding: 8px 10px; border-radius: 10px; font-size: 14px; line-height: 1.4; position: relative; }
-    .msg.me { align-self: flex-end; background: #005c4b; color: #e9edef; border-top-right-radius: 2px; }
-    .msg.other { align-self: flex-start; background: #202c33; color: #e9edef; border-top-left-radius: 2px; }
+    /* CHAT BODY & MESSAGES */
+    .chat-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: #0b141a; }
+    .msg-row { display: flex; align-items: flex-end; gap: 8px; width: 100%; }
+    .msg-row.me { justify-content: flex-end; }
+    .msg-row.other { justify-content: flex-start; }
+    .msg-check { display: none; width: 18px; height: 18px; accent-color: #00a884; flex-shrink: 0; margin-bottom: 8px; }
+    body.selecting .msg-check { display: block; }
+
+    .msg { max-width: 78%; padding: 8px 10px; border-radius: 10px; font-size: 14px; line-height: 1.4; position: relative; word-break: break-word; cursor: pointer; }
+    .msg.me { background: #005c4b; color: #e9edef; border-top-right-radius: 2px; }
+    .msg.other { background: #202c33; color: #e9edef; border-top-left-radius: 2px; }
+    .msg.selected { outline: 2px solid #00a884; }
+    .msg.match { outline: 2px solid #f59e0b; }
     .msg-sender { font-size: 11px; font-weight: 700; color: #53bdeb; margin-bottom: 2px; }
-    .msg-meta { font-size: 10px; color: #9ca3af; margin-top: 4px; display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+    .reply-quote { background: rgba(0,0,0,0.22); border-left: 3px solid #00a884; padding: 4px 8px; border-radius: 6px; margin-bottom: 5px; font-size: 12px; color: #d1d5db; }
+    .fwd-label { font-size: 11px; color: #9ca3af; font-style: italic; margin-bottom: 3px; }
+    .msg-media { max-width: 100%; max-height: 240px; border-radius: 8px; display: block; margin-top: 4px; }
+    .msg-sticker { font-size: 46px; line-height: 1.1; text-align: center; padding: 2px 6px; }
+    .msg-audio { width: 215px; max-width: 100%; height: 34px; margin-top: 4px; }
+
+    .msg-meta { font-size: 10px; color: #cbd5e1; margin-top: 4px; display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .dot-red { background: #ef4444; }
     .dot-green { background: #22c55e; }
 
-    .chat-input-bar { background: #1f2c34; padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
-    .chat-input { flex: 1; background: #2a3942; border: none; color: #fff; padding: 10px 14px; border-radius: 999px; font-size: 14px; outline: none; }
-    .send-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: #00a884; color: #fff; font-size: 18px; cursor: pointer; }
+    /* REACTIONS */
+    .reaction-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+    .reaction-pill { background: #182229; border: 1px solid #2a3942; border-radius: 999px; padding: 2px 6px; font-size: 12px; }
+    .quick-react-bar { display: none; position: fixed; left: 50%; transform: translateX(-50%); bottom: 72px; background: #202c33; border: 1px solid #2a3942; border-radius: 999px; padding: 6px 10px; gap: 6px; align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 80; }
+    .quick-react-bar.show { display: flex; }
+    .quick-react-bar button { background: none; border: none; font-size: 20px; cursor: pointer; padding: 2px 4px; }
+    .quick-react-bar .q-act { font-size: 12px; background: #2a3942; color: #fff; border-radius: 999px; padding: 4px 8px; }
+
+    /* REPLY PREVIEW & PICKERS */
+    .reply-preview { display: none; background: #1f2c34; padding: 7px 12px; border-top: 1px solid #2a3942; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: #cbd5e1; }
+    .reply-preview.show { display: flex; }
+
+    .attach-menu { display: none; position: fixed; left: 12px; bottom: 64px; background: #202c33; border: 1px solid #2a3942; border-radius: 12px; padding: 8px; gap: 8px; z-index: 75; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+    .attach-menu.show { display: flex; }
+    .attach-opt { background: #111b21; border: none; color: #e9edef; border-radius: 10px; padding: 10px 12px; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 82px; }
+
+    .sticker-picker { display: none; background: #1f2c34; border-top: 1px solid #2a3942; padding: 10px; max-height: 210px; overflow-y: auto; }
+    .sticker-picker.show { display: block; }
+    .sticker-tabs { display: flex; gap: 8px; margin-bottom: 8px; }
+    .sticker-tabs button { background: #2a3942; color: #fff; border: none; border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
+    .sticker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .sticker-item { background: #111b21; border: none; border-radius: 8px; padding: 8px; font-size: 26px; cursor: pointer; }
+    .gif-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .gif-item { width: 100%; height: 86px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 1px solid #2a3942; }
+
+    /* INPUT BAR */
+    .chat-input-bar { background: #1f2c34; padding: 8px 8px; display: flex; gap: 6px; align-items: center; }
+    .chat-input { flex: 1; background: #2a3942; border: none; color: #fff; padding: 10px 14px; border-radius: 999px; font-size: 14px; outline: none; min-width: 0; }
+    .send-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: #00a884; color: #fff; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+    .mic-btn.recording { background: #dc2626; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 
     /* CALL OVERLAY */
     .call-screen { background: linear-gradient(180deg, #0f172a, #1e293b); color: #fff; justify-content: space-between; align-items: center; padding: 50px 20px; text-align: center; }
@@ -231,25 +297,110 @@
   <div id="vaultOverlay" class="overlay vault">
     <div class="vault-header">
       <div class="vault-title-wrap">
-        <div class="vault-avatar">🔒</div>
+        <div class="vault-avatar">
+          🔒
+          <span id="presenceBadge" class="presence-badge"></span>
+        </div>
         <div>
           <div class="vault-name">Private Group Chat</div>
-          <div id="vaultSub" class="vault-sub">Private Chat • Admin View</div>
+          <div id="vaultSub" class="vault-sub">
+            <span id="presenceDot" class="dot dot-red"></span>
+            <span id="presenceText">Offline</span>
+          </div>
         </div>
       </div>
-      <button class="seen-toggle-btn" onclick="markAllSeen()" title="Mark messages seen">
-        <span class="dot dot-red"></span> → <span class="dot dot-green"></span>
-      </button>
+
+      <!-- HEADER CONTROLS: CALL, VIDEO, SEARCH, MENU -->
+      <div class="header-controls">
+        <button class="icon-btn" onclick="startCall('Voice Call')" title="Voice Call">📞</button>
+        <button class="icon-btn" onclick="startCall('Video Call')" title="Video Call">🎥</button>
+        <button class="icon-btn" onclick="toggleSearch()" title="Search Messages">🔍</button>
+        <button class="icon-btn" onclick="toggleHeaderMenu()" title="Menu">⋮</button>
+      </div>
+
+      <div id="headerMenu" class="header-menu">
+        <button class="menu-item" onclick="toggleSelectMode()">☑️ Select Messages</button>
+        <button class="menu-item" onclick="toggleStarFilter()">⭐ <span id="starFilterLbl">Starred Messages</span></button>
+        <button class="menu-item" onclick="markAllSeen(true)">✅ Mark All Seen</button>
+        <button class="menu-item" onclick="closeMenus(); closeAll();">🚪 Exit to Home</button>
+      </div>
     </div>
 
-    <!-- SINGLE LINE TOP BUTTON BAR -->
+    <!-- SEARCH BAR -->
+    <div id="searchBar" class="search-bar">
+      <input id="searchInput" type="text" placeholder="Search messages..." oninput="renderMessages()" />
+      <button class="icon-btn" onclick="clearSearch()" title="Close search">✕</button>
+    </div>
+
+    <!-- MULTI-SELECT ACTION BAR -->
+    <div id="selectBar" class="select-bar">
+      <span id="selectCount">0 selected</span>
+      <div class="select-actions">
+        <button onclick="replySelected()">↩️ Reply</button>
+        <button onclick="forwardSelected()">↪️ Forward</button>
+        <button onclick="starSelected()">⭐ Star</button>
+        <button onclick="deleteSelected()">🗑️ Del</button>
+        <button onclick="exitSelectMode()">✕</button>
+      </div>
+    </div>
+
+    <!-- SINGLE LINE TOP BUTTON BAR (ADMIN/MEMBER TOOLS) -->
     <div id="topActions" class="top-actions"></div>
 
     <div id="chatBody" class="chat-body"></div>
 
+    <!-- QUICK EMOJI REACTION + MESSAGE ACTION BAR -->
+    <div id="quickReactBar" class="quick-react-bar">
+      <button onclick="applyReaction('👍')">👍</button>
+      <button onclick="applyReaction('❤️')">❤️</button>
+      <button onclick="applyReaction('😂')">😂</button>
+      <button onclick="applyReaction('😮')">😮</button>
+      <button onclick="applyReaction('😢')">😢</button>
+      <button onclick="applyReaction('🙏')">🙏</button>
+      <button class="q-act" onclick="startReplyFromActive()">Reply</button>
+      <button class="q-act" onclick="selectActiveMessage()">Select</button>
+      <button class="q-act" onclick="hideQuickBar()">✕</button>
+    </div>
+
+    <!-- REPLY PREVIEW -->
+    <div id="replyPreview" class="reply-preview">
+      <span id="replyPreviewText"></span>
+      <button class="icon-btn" style="width:26px;height:26px;" onclick="cancelReply()">✕</button>
+    </div>
+
+    <!-- STICKER & GIF PICKER -->
+    <div id="stickerPicker" class="sticker-picker">
+      <div class="sticker-tabs">
+        <button onclick="switchPickerTab('stickers')">Stickers</button>
+        <button onclick="switchPickerTab('gifs')">GIFs</button>
+        <button onclick="toggleStickerPicker()" style="margin-left:auto;background:#dc2626;">✕</button>
+      </div>
+      <div id="stickerGrid" class="sticker-grid"></div>
+      <div id="gifGrid" class="gif-grid" style="display:none;"></div>
+    </div>
+
+    <!-- ATTACH MENU -->
+    <div id="attachMenu" class="attach-menu">
+      <button class="attach-opt" onclick="triggerFile('mediaFile')">
+        <span style="font-size:22px;">🖼️</span>
+        <span>Photo & Video</span>
+      </button>
+      <button class="attach-opt" onclick="triggerFile('audioFile')">
+        <span style="font-size:22px;">🎵</span>
+        <span>Audio</span>
+      </button>
+    </div>
+
+    <input id="mediaFile" type="file" accept="image/*,video/*" hidden onchange="handleFileSend(event, 'media')" />
+    <input id="audioFile" type="file" accept="audio/*" hidden onchange="handleFileSend(event, 'audio')" />
+
+    <!-- INPUT BAR -->
     <div class="chat-input-bar">
+      <button class="icon-btn" onclick="toggleAttachMenu()" title="Attach">📎</button>
+      <button class="icon-btn" onclick="toggleStickerPicker()" title="GIFs & Stickers">😊</button>
       <input id="msgInput" class="chat-input" type="text" placeholder="Message likhein..." onkeypress="if(event.key==='Enter') sendMessage()" />
-      <button class="send-btn" onclick="sendMessage()">➤</button>
+      <button id="micBtn" class="send-btn mic-btn" onclick="toggleVoiceRecord()" title="Voice Message">🎤</button>
+      <button class="send-btn" onclick="sendMessage()" title="Send">➤</button>
     </div>
   </div>
 
@@ -276,7 +427,7 @@
     import {
       getFirestore, enableIndexedDbPersistence,
       collection, addDoc, onSnapshot, query, orderBy,
-      getDocs, deleteDoc, doc, updateDoc
+      getDocs, deleteDoc, doc, updateDoc, setDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -296,12 +447,41 @@
     const params = new URLSearchParams(window.location.search);
     const isMember = params.get('role') === 'member';
     const currentRole = isMember ? 'member' : 'admin';
+    const otherRole = isMember ? 'admin' : 'member';
     const currentName = isMember ? (localStorage.getItem('memberName') || 'Member') : 'Admin';
+
     let clearedAt = Number(localStorage.getItem('clearedAt_' + currentRole) || 0);
     let calcExpr = '';
     let callInterval = null;
     let allMessages = [];
     let vaultGuardActive = false;
+    let otherPresence = { online: false, lastSeen: 0 };
+
+    // New feature states
+    let selectMode = false;
+    let selectedIds = new Set();
+    let starFilter = false;
+    let activeMsgId = null;
+    let replyToMsg = null;
+    let mediaRecorder = null;
+    let voiceChunks = [];
+    let isRecording = false;
+
+    const STICKERS = ['😎','🔥','❤️','😂','🎉','🙏','👍','💯','🌹','🥳','🤩','😍','🤝','💪','✨'];
+    const BUILTIN_GIFS = [
+      'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif',
+      'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif',
+      'https://media.giphy.com/media/11sBLVxNs7v6WA/giphy.gif',
+      'https://media.giphy.com/media/26u4cqiYI30juCOGY/giphy.gif'
+    ];
+
+    function initPickers() {
+      const sg = document.getElementById('stickerGrid');
+      sg.innerHTML = STICKERS.map(s => `<button class="sticker-item" onclick="sendSticker('${s}')">${s}</button>`).join('');
+      const gg = document.getElementById('gifGrid');
+      gg.innerHTML = BUILTIN_GIFS.map(u => `<img class="gif-item" src="${u}" alt="GIF" onclick="sendGif('${u}')" />`).join('');
+    }
+    initPickers();
 
     function isVaultOpen() {
       return document.getElementById('vaultOverlay').classList.contains('active')
@@ -311,6 +491,7 @@
     function returnVaultToHome() {
       if (!isVaultOpen()) return;
       vaultGuardActive = false;
+      setPresence(false);
       closeAll();
     }
 
@@ -321,8 +502,16 @@
       setTimeout(() => t.classList.remove('show'), 2200);
     };
 
+    window.closeMenus = function() {
+      document.getElementById('headerMenu')?.classList.remove('show');
+      document.getElementById('attachMenu')?.classList.remove('show');
+      document.getElementById('quickReactBar')?.classList.remove('show');
+    };
+
     window.closeAll = function() {
       vaultGuardActive = false;
+      closeMenus();
+      exitSelectMode();
       document.querySelectorAll('.overlay').forEach(el => el.classList.remove('active'));
       if (callInterval) clearInterval(callInterval);
     };
@@ -377,28 +566,62 @@
 
     function renderTopActions() {
       const bar = document.getElementById('topActions');
-      const sub = document.getElementById('vaultSub');
       if (isMember) {
-        sub.textContent = 'Private Chat • Member View';
         bar.innerHTML = `
-          <button class="act-btn btn-voice" onclick="startCall('Voice Call')">📞 Voice Call</button>
-          <button class="act-btn btn-video" onclick="startCall('Video Call')">🎥 Video Call</button>
           <button class="act-btn btn-del" onclick="clearMyChat()">🗑️ Del Chat</button>
-          <button class="act-btn btn-exit" onclick="closeAll()">🚪 Exit</button>
+          <button class="act-btn btn-exit" onclick="returnVaultToHome()">🚪 Exit</button>
         `;
       } else {
-        sub.textContent = 'Private Chat • Admin View';
         bar.innerHTML = `
-          <button class="act-btn btn-voice" onclick="startCall('Voice Call')">📞 Voice Call</button>
-          <button class="act-btn btn-video" onclick="startCall('Video Call')">🎥 Video Call</button>
           <button class="act-btn btn-admin" onclick="addMember()">➕ Add</button>
           <button class="act-btn btn-admin" onclick="delMember()">➖ Del Mem</button>
           <button class="act-btn btn-admin" onclick="copyInvite()">🔗 Invite</button>
           <button class="act-btn btn-del" onclick="deleteForEveryone()">🗑️ Del All</button>
-          <button class="act-btn btn-exit" onclick="closeAll()">🚪 Exit</button>
+          <button class="act-btn btn-exit" onclick="returnVaultToHome()">🚪 Exit</button>
         `;
       }
     }
+
+    // PRESENCE (ONLINE GREEN / OFFLINE RED + LAST SEEN)
+    async function setPresence(online) {
+      if (!navigator.onLine && online) return;
+      try {
+        await setDoc(doc(db, 'lifeline_presence', currentRole), {
+          online: !!online,
+          name: currentName,
+          lastSeen: Date.now()
+        }, { merge: true });
+      } catch {}
+    }
+
+    function updatePresenceUI() {
+      const badge = document.getElementById('presenceBadge');
+      const dot = document.getElementById('presenceDot');
+      const txt = document.getElementById('presenceText');
+      if (otherPresence.online) {
+        badge.classList.add('online');
+        dot.className = 'dot dot-green';
+        txt.textContent = 'Online';
+        txt.style.color = '#22c55e';
+      } else {
+        badge.classList.remove('online');
+        dot.className = 'dot dot-red';
+        if (otherPresence.lastSeen) {
+          const t = new Date(otherPresence.lastSeen).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          txt.textContent = `Last seen ${t}`;
+        } else {
+          txt.textContent = 'Offline';
+        }
+        txt.style.color = '#f87171';
+      }
+    }
+
+    onSnapshot(doc(db, 'lifeline_presence', otherRole), (snap) => {
+      if (snap.exists()) {
+        otherPresence = snap.data();
+        updatePresenceUI();
+      }
+    });
 
     window.openVault = function() {
       closeAll();
@@ -408,10 +631,11 @@
         history.pushState({ vault: true }, '', window.location.href);
         vaultGuardActive = true;
       }
-      markAllSeen();
+      setPresence(true);
+      updatePresenceUI();
+      markAllSeen(false);
     };
 
-    // Invite link (?role=member) opens Home Screen first; member name is saved for later PIN unlock
     if (isMember) {
       window.addEventListener('DOMContentLoaded', () => {
         if (!localStorage.getItem('memberName')) {
@@ -421,45 +645,265 @@
       });
     }
 
-    // Back button closes vault/call directly to Home Screen
     window.addEventListener('popstate', () => {
-      if (isVaultOpen()) {
-        returnVaultToHome();
-      }
+      if (isVaultOpen()) returnVaultToHome();
     });
 
-    // Switching apps/tabs/windows returns vault to Home Screen
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && isVaultOpen()) {
-        returnVaultToHome();
-      }
+      if (document.hidden && isVaultOpen()) returnVaultToHome();
     });
 
     window.addEventListener('blur', () => {
-      if (isVaultOpen()) {
-        returnVaultToHome();
-      }
+      if (isVaultOpen()) returnVaultToHome();
     });
 
+    window.addEventListener('beforeunload', () => setPresence(false));
+
+    // HEADER CONTROLS
+    window.toggleHeaderMenu = function() {
+      document.getElementById('attachMenu').classList.remove('show');
+      document.getElementById('headerMenu').classList.toggle('show');
+    };
+
+    window.toggleSearch = function() {
+      closeMenus();
+      const bar = document.getElementById('searchBar');
+      bar.classList.toggle('show');
+      if (bar.classList.contains('show')) document.getElementById('searchInput').focus();
+    };
+
+    window.clearSearch = function() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchBar').classList.remove('show');
+      renderMessages();
+    };
+
+    window.toggleStarFilter = function() {
+      starFilter = !starFilter;
+      document.getElementById('starFilterLbl').textContent = starFilter ? 'Show All Messages' : 'Starred Messages';
+      closeMenus();
+      renderMessages();
+    };
+
+    // ATTACH & STICKER PICKER
+    window.toggleAttachMenu = function() {
+      document.getElementById('headerMenu').classList.remove('show');
+      document.getElementById('attachMenu').classList.toggle('show');
+    };
+
+    window.triggerFile = function(id) {
+      document.getElementById('attachMenu').classList.remove('show');
+      document.getElementById(id).click();
+    };
+
+    window.toggleStickerPicker = function() {
+      document.getElementById('stickerPicker').classList.toggle('show');
+    };
+
+    window.switchPickerTab = function(tab) {
+      document.getElementById('stickerGrid').style.display = tab === 'stickers' ? 'grid' : 'none';
+      document.getElementById('gifGrid').style.display = tab === 'gifs' ? 'grid' : 'none';
+    };
+
+    // SELECTION MODE
+    window.toggleSelectMode = function() {
+      closeMenus();
+      selectMode = !selectMode;
+      selectedIds.clear();
+      document.body.classList.toggle('selecting', selectMode);
+      document.getElementById('selectBar').classList.toggle('show', selectMode);
+      updateSelectCount();
+      renderMessages();
+    };
+
+    window.exitSelectMode = function() {
+      selectMode = false;
+      selectedIds.clear();
+      document.body.classList.remove('selecting');
+      document.getElementById('selectBar').classList.remove('show');
+      renderMessages();
+    };
+
+    function updateSelectCount() {
+      document.getElementById('selectCount').textContent = `${selectedIds.size} selected`;
+    }
+
+    window.toggleMsgSelection = function(id) {
+      if (selectedIds.has(id)) selectedIds.delete(id);
+      else selectedIds.add(id);
+      updateSelectCount();
+      renderMessages();
+    };
+
+    window.replySelected = function() {
+      if (selectedIds.size !== 1) return showToast('Reply ke liye 1 message select karein');
+      const id = [...selectedIds][0];
+      const msg = allMessages.find(m => m.id === id);
+      if (msg) {
+        setReply(msg);
+        exitSelectMode();
+      }
+    };
+
+    window.forwardSelected = async function() {
+      if (!selectedIds.size) return;
+      for (const id of selectedIds) {
+        const m = allMessages.find(x => x.id === id);
+        if (!m) continue;
+        await addMessagePayload({
+          type: m.type || 'text',
+          text: m.text || '',
+          mediaUrl: m.mediaUrl || '',
+          forwarded: true
+        });
+      }
+      exitSelectMode();
+      showToast('Forwarded!');
+    };
+
+    window.starSelected = async function() {
+      for (const id of selectedIds) {
+        const m = allMessages.find(x => x.id === id);
+        if (m) {
+          try { await updateDoc(doc(db, 'lifeline_messages', id), { starred: !m.starred }); } catch {}
+        }
+      }
+      exitSelectMode();
+      showToast('Star status updated');
+    };
+
+    window.deleteSelected = async function() {
+      if (!selectedIds.size) return;
+      if (!confirm(`${selectedIds.size} message delete karne hain?`)) return;
+      for (const id of selectedIds) {
+        try { await deleteDoc(doc(db, 'lifeline_messages', id)); } catch {}
+      }
+      exitSelectMode();
+      showToast('Selected messages deleted');
+    };
+
+    // QUICK REACTION BAR & REPLY
+    window.openQuickBar = function(id) {
+      if (selectMode) return toggleMsgSelection(id);
+      activeMsgId = id;
+      document.getElementById('quickReactBar').classList.add('show');
+    };
+
+    window.hideQuickBar = function() {
+      activeMsgId = null;
+      document.getElementById('quickReactBar').classList.remove('show');
+    };
+
+    window.applyReaction = async function(emoji) {
+      if (!activeMsgId) return;
+      const m = allMessages.find(x => x.id === activeMsgId);
+      if (!m) return;
+      const reactions = { ...(m.reactions || {}) };
+      reactions[currentRole] = emoji;
+      hideQuickBar();
+      try { await updateDoc(doc(db, 'lifeline_messages', m.id), { reactions }); } catch {}
+    };
+
+    function setReply(m) {
+      replyToMsg = {
+        id: m.id,
+        sender: m.sender || 'User',
+        text: m.text || (m.type === 'image' ? '📷 Photo' : m.type === 'video' ? '🎬 Video' : m.type === 'audio' ? '🎤 Audio' : m.type === 'gif' ? 'GIF' : 'Sticker')
+      };
+      document.getElementById('replyPreviewText').textContent = `Replying to ${replyToMsg.sender}: ${replyToMsg.text.slice(0, 40)}`;
+      document.getElementById('replyPreview').classList.add('show');
+    }
+
+    window.startReplyFromActive = function() {
+      const m = allMessages.find(x => x.id === activeMsgId);
+      if (m) setReply(m);
+      hideQuickBar();
+    };
+
+    window.selectActiveMessage = function() {
+      const id = activeMsgId;
+      hideQuickBar();
+      if (!selectMode) toggleSelectMode();
+      if (id) toggleMsgSelection(id);
+    };
+
+    window.cancelReply = function() {
+      replyToMsg = null;
+      document.getElementById('replyPreview').classList.remove('show');
+    };
+
+    // RENDER MESSAGES
     function renderMessages() {
       const box = document.getElementById('chatBody');
+      const term = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       box.innerHTML = '';
-      allMessages.filter(m => (m.createdAt || 0) > clearedAt).forEach(m => {
-        const mine = m.role === currentRole;
-        const div = document.createElement('div');
-        div.className = 'msg ' + (mine ? 'me' : 'other');
-        const dotClass = m.seen ? 'dot-green' : 'dot-red';
-        const timeStr = m.time || '';
-        div.innerHTML = `
-          ${!mine ? `<div class="msg-sender">${m.sender || 'User'}</div>` : ''}
-          <div>${m.text}</div>
-          <div class="msg-meta">
-            <span>${timeStr}</span>
-            ${mine ? `<span class="dot ${dotClass}" title="${m.seen ? 'Seen' : 'Unseen'}"></span>` : ''}
-          </div>
-        `;
-        box.appendChild(div);
-      });
+
+      allMessages
+        .filter(m => (m.createdAt || 0) > clearedAt)
+        .filter(m => !starFilter || m.starred)
+        .forEach(m => {
+          const mine = m.role === currentRole;
+          const isMatch = term && (m.text || '').toLowerCase().includes(term);
+          const row = document.createElement('div');
+          row.className = 'msg-row ' + (mine ? 'me' : 'other');
+
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.className = 'msg-check';
+          chk.checked = selectedIds.has(m.id);
+          chk.onchange = () => toggleMsgSelection(m.id);
+
+          const div = document.createElement('div');
+          div.className = 'msg ' + (mine ? 'me' : 'other')
+            + (selectedIds.has(m.id) ? ' selected' : '')
+            + (isMatch ? ' match' : '');
+          div.onclick = () => openQuickBar(m.id);
+
+          let contentHtml = '';
+          if (m.forwarded) contentHtml += `<div class="fwd-label">↪️ Forwarded</div>`;
+          if (m.replyTo) contentHtml += `<div class="reply-quote"><b>${m.replyTo.sender}:</b> ${m.replyTo.text}</div>`;
+
+          if (m.type === 'image' || m.type === 'gif') {
+            contentHtml += `<img class="msg-media" src="${m.mediaUrl}" alt="media" />`;
+          } else if (m.type === 'video') {
+            contentHtml += `<video class="msg-media" src="${m.mediaUrl}" controls></video>`;
+          } else if (m.type === 'audio') {
+            contentHtml += `<audio class="msg-audio" src="${m.mediaUrl}" controls></audio>`;
+          } else if (m.type === 'sticker') {
+            contentHtml += `<div class="msg-sticker">${m.text}</div>`;
+          } else {
+            contentHtml += `<div>${m.text || ''}</div>`;
+          }
+
+          const reactVals = Object.values(m.reactions || {});
+          const reactHtml = reactVals.length
+            ? `<div class="reaction-row">${reactVals.map(r => `<span class="reaction-pill">${r}</span>`).join('')}</div>`
+            : '';
+
+          const dotClass = m.seen ? 'dot-green' : 'dot-red';
+          const starHtml = m.starred ? '<span>⭐</span>' : '';
+
+          div.innerHTML = `
+            ${!mine ? `<div class="msg-sender">${m.sender || 'User'}</div>` : ''}
+            ${contentHtml}
+            ${reactHtml}
+            <div class="msg-meta">
+              ${starHtml}
+              <span>${m.time || ''}</span>
+              ${mine ? `<span class="dot ${dotClass}" title="${m.seen ? 'Seen' : 'Sent'}"></span>` : ''}
+            </div>
+          `;
+
+          if (mine) {
+            row.appendChild(chk);
+            row.appendChild(div);
+          } else {
+            row.appendChild(chk);
+            row.appendChild(div);
+          }
+          box.appendChild(row);
+        });
+
       box.scrollTop = box.scrollHeight;
     }
 
@@ -467,22 +911,29 @@
     onSnapshot(q, (snap) => {
       allMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderMessages();
+      if (document.getElementById('vaultOverlay').classList.contains('active')) {
+        markAllSeen(false);
+      }
     });
 
-    window.sendMessage = async function() {
-      const inp = document.getElementById('msgInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      inp.value = '';
+    async function addMessagePayload(extra) {
       const now = new Date();
       const payload = {
-        text,
+        text: '',
+        type: 'text',
         sender: currentName,
         role: currentRole,
         seen: false,
+        starred: false,
+        reactions: {},
         createdAt: Date.now(),
-        time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        ...extra
       };
+      if (replyToMsg) {
+        payload.replyTo = replyToMsg;
+        cancelReply();
+      }
       const writePromise = addDoc(collection(db, 'lifeline_messages'), payload);
       if (!navigator.onLine) {
         showToast('Offline queued — net aate hi send hoga');
@@ -490,15 +941,90 @@
         return;
       }
       await writePromise;
+    }
+
+    window.sendMessage = async function() {
+      const inp = document.getElementById('msgInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      await addMessagePayload({ type: 'text', text });
     };
 
-    window.markAllSeen = async function() {
+    window.sendSticker = async function(emoji) {
+      document.getElementById('stickerPicker').classList.remove('show');
+      await addMessagePayload({ type: 'sticker', text: emoji });
+    };
+
+    window.sendGif = async function(url) {
+      document.getElementById('stickerPicker').classList.remove('show');
+      await addMessagePayload({ type: 'gif', mediaUrl: url, text: 'GIF' });
+    };
+
+    window.handleFileSend = function(ev, kind) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      if (file.size > 700 * 1024) {
+        showToast('File 700KB se chhoti honi chahiye (Firestore limit)');
+        ev.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        let type = 'audio';
+        if (kind === 'media') type = file.type.startsWith('video') ? 'video' : 'image';
+        await addMessagePayload({ type, mediaUrl: reader.result, text: file.name });
+        showToast('Media sent!');
+      };
+      reader.readAsDataURL(file);
+      ev.target.value = '';
+    };
+
+    // VOICE MESSAGE RECORDER
+    window.toggleVoiceRecord = async function() {
+      const btn = document.getElementById('micBtn');
+      if (isRecording && mediaRecorder) {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.classList.remove('recording');
+        btn.textContent = '🎤';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        voiceChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) voiceChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(voiceChunks, { type: 'audio/webm' });
+          if (blob.size > 700 * 1024) return showToast('Voice note bahut bada hai, chhota record karein');
+          const reader = new FileReader();
+          reader.onload = async () => {
+            await addMessagePayload({ type: 'audio', mediaUrl: reader.result, text: 'Voice message' });
+            showToast('Voice message sent!');
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        btn.classList.add('recording');
+        btn.textContent = '⏹️';
+        showToast('Recording... stop karne ke liye dubara dabao');
+      } catch {
+        showToast('Mic permission allow karein');
+      }
+    };
+
+    window.markAllSeen = async function(showMsg = true) {
+      let updated = false;
       for (const m of allMessages) {
         if (!m.seen && m.role !== currentRole) {
+          updated = true;
           try { await updateDoc(doc(db, 'lifeline_messages', m.id), { seen: true }); } catch {}
         }
       }
-      showToast('Seen status updated (Green)');
+      if (showMsg && updated) showToast('All messages marked seen');
     };
 
     window.clearMyChat = function() {
